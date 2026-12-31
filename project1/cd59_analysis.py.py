@@ -11,12 +11,19 @@ def translate_longest_orf(seq):
         atg_index = seq.find("ATG", start)
         if atg_index == -1:
             break
+        # Slice from the start codon to the end
+        sub_seq = seq[atg_index:]
 
-        protein = seq[atg_index:].translate(to_stop=True)
+        # Trim trailing 1 or 2 bases so the length is a multiple of 3
+        trim_length = len(sub_seq) - (len(sub_seq) % 3)
+        trimmed_seq = sub_seq[:trim_length]
+
+        protein = trimmed_seq.translate(to_stop=True)
         if len(protein) > len(best_protein):
             best_protein = protein
 
         start = atg_index + 1
+
 
     if not best_protein:
         raise ValueError("No valid ATG start codon found in sequence.")
